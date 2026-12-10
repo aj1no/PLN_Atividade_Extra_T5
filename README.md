@@ -1,4 +1,6 @@
-# Tradução Automática Inglês-Português com PTT5 e OPUS-100 - PLN (Atividade Extra)
+# English-to-Portuguese Machine Translation with PTT5 and OPUS-100 — NLP (Extra Activity)
+
+*[Ler em Português](README.pt-br.md)*
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/aj1no/PLN_Atividade_Extra_T5/blob/main/NotebookExtra_T5.ipynb)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
@@ -8,119 +10,119 @@
 [![SacreBLEU](https://img.shields.io/badge/Metric-SacreBLEU-blue?style=flat-square)](https://github.com/mjpost/sacrebleu)
 [![License MIT](https://img.shields.io/badge/License-MIT-green?style=flat-square)](LICENSE)
 
-Este repositório contém a resolução da **Atividade Extra: Fine-Tuning do Modelo T5 (PTT5) para Tradução Inglês-Português**, desenvolvida para a disciplina de **Processamento de Linguagem Natural (PLN)**.
+This repository contains the solution for the **Extra Activity: Fine-Tuning the T5 Model (PTT5) for English-to-Portuguese Translation**, developed for the **Natural Language Processing (NLP)** course.
 
 ---
 
-## Informações Acadêmicas
+## Academic Information
 
-* **Curso:** Ciência de Dados (5º Semestre)
-* **Disciplina:** Processamento de Linguagem Natural (PLN)
+* **Program:** Data Science (5th Semester)
+* **Course:** Natural Language Processing (NLP)
 * **Professor:** Leonardo de Lellis Rossi
-* **Aluno:** Rodolfo Vinicius Cima Takemoto
-* **Atividade:** Atividade Extra (Treinamento do Modelo T5 / PTT5 em Tradução Automática EN -> PT)
+* **Student:** Rodolfo Vinicius Cima Takemoto
+* **Assignment:** Extra Activity (Fine-Tuning T5 / PTT5 for EN -> PT Machine Translation)
 
 ---
 
-## Objetivo e Visão Geral
+## Objective and Overview
 
-O objetivo principal desta atividade é realizar o fine-tuning supervisionado da arquitetura **T5 (Text-to-Text Transfer Transformer)** utilizando a variante **PTT5** ([unicamp-dl/ptt5-small-portuguese-vocab](https://huggingface.co/unicamp-dl/ptt5-small-portuguese-vocab)), um modelo pré-treinado em corpus da língua portuguesa com vocabulário dedicado.
+The main objective of this activity is to perform supervised fine-tuning of the **T5 (Text-to-Text Transfer Transformer)** architecture using the **PTT5** variant ([unicamp-dl/ptt5-small-portuguese-vocab](https://huggingface.co/unicamp-dl/ptt5-small-portuguese-vocab)), pretrained on a Portuguese corpus with a dedicated vocabulary.
 
-### Principais Características da Abordagem:
-1. **Dataset OPUS-100 (`en-pt`):**
-   - Treinamento: 100.000 pares de sentenças inglês $\rightarrow$ português.
-   - Validação: 5.000 pares de sentenças.
-   - Teste: 5.000 pares de sentenças.
-2. **Tokenização e Codificação:**
-   - `T5Tokenizer` com truncamento e preenchimento controlado (`max_length=128`).
-   - Mascaramento de rótulos com índice `-100` nas posições de padding para desconsiderar a perda sobre tokens nulos.
-3. **Métrica SacreBLEU:**
-   - Avaliação padronizada de tradução automática via `sacrebleu.corpus_bleu`, garantindo reprodutibilidade e pré-processamento uniforme de texto.
+### Key Highlights of the Approach:
+1. **OPUS-100 (`en-pt`) Dataset:**
+   - Training: 100,000 English $\rightarrow$ Portuguese sentence pairs.
+   - Validation: 5,000 sentence pairs.
+   - Test: 5,000 sentence pairs.
+2. **Tokenization and Encoding:**
+   - `T5Tokenizer` with controlled truncation and padding (`max_length=128`).
+   - Masking target padding positions with `-100` so padding tokens are ignored in the loss computation.
+3. **SacreBLEU Metric:**
+   - Standardized machine translation evaluation via `sacrebleu.corpus_bleu`, ensuring reproducibility and uniform text preprocessing.
 4. **PyTorch Lightning (`pl.LightningModule`):**
-   - Estruturação modular contendo passos de treinamento, validação com geração de hipóteses (`model.generate`), registro automático de métricas (`avg_val_loss`, `avg_val_bleu`), checkpointing e acumulação de gradientes (`accumulate_grad_batches=2`).
+   - Modular structure covering training steps, validation with autoregressive generation (`model.generate`), automatic metric logging (`avg_val_loss`, `avg_val_bleu`), checkpointing, and gradient accumulation (`accumulate_grad_batches=2`).
 
 ---
 
-## Estrutura do Notebook
+## Notebook Structure
 
-O notebook [`NotebookExtra_T5.ipynb`](NotebookExtra_T5.ipynb) está organizado nas seguintes etapas:
+The notebook [`NotebookExtra_T5.ipynb`](NotebookExtra_T5.ipynb) is organized into the following stages:
 
-### 1. Configurações Gerais e Dependências
-* Definição de hiperparâmetros globais: `model_name="unicamp-dl/ptt5-small-portuguese-vocab"`, `batch_size=64`, `accumulate_grad_batches=2`, `learning_rate=1e-3`, `max_length=128`.
-* Instalação de pacotes: `sacrebleu`, `pytorch-lightning==1.9.5`, `transformers`, `sentencepiece`, `datasets`, `nvidia-ml-py`.
+### 1. General Settings and Dependencies
+* Global hyperparameters: `model_name="unicamp-dl/ptt5-small-portuguese-vocab"`, `batch_size=64`, `accumulate_grad_batches=2`, `learning_rate=1e-3`, `max_length=128`.
+* Installed packages: `sacrebleu`, `pytorch-lightning==1.9.5`, `transformers`, `sentencepiece`, `datasets`, `nvidia-ml-py`.
 
-### 2. Reprodutibilidade e Hardware
-* Fixação de sementes (`seed=123`) em `random`, `torch` e `torch.cuda`.
-* Monitoramento de consumo de VRAM da GPU via `pynvml`.
-* Montagem do Google Drive para persistência de checkpoints (`epoch=1.ckpt`).
+### 2. Reproducibility and Hardware
+* Fixed random seeds (`seed=123`) across `random`, `torch`, and `torch.cuda`.
+* GPU VRAM usage monitoring via `pynvml`.
+* Google Drive mounting for checkpoint persistence (`epoch=1.ckpt`).
 
-### 3. Extração e Divisão do Dataset OPUS-100
-* Carregamento streaming do dataset `Helsinki-NLP/opus-100` (`en-pt`).
-* Amostragem e embaralhamento reprodutível (`seed=42`) dividindo o conjunto em treino (100k), validação (5k) e teste (5k).
+### 3. OPUS-100 Extraction and Splitting
+* Streaming loading of `Helsinki-NLP/opus-100` (`en-pt`).
+* Reproducible sampling and shuffling (`seed=42`) into train (100k), validation (5k), and test (5k).
 
-### 4. Implementação da Classe `MyDataset`
-* Subclasse de `torch.utils.data.Dataset` customizada.
-* Codificação paralela de sentenças de origem (inglês) e destino (português) gerando `source_token_ids`, `source_mask`, `target_token_ids`, `target_mask` e textos originais.
+### 4. Custom `MyDataset` Class
+* Custom `torch.utils.data.Dataset` subclass.
+* Parallel encoding of source (English) and target (Portuguese) sentences returning `source_token_ids`, `source_mask`, `target_token_ids`, `target_mask`, and original texts.
 
-### 5. Arquitetura `T5Finetuner` (PyTorch Lightning)
-* **`forward`:** Suporte dual para treinamento supervisionado com cálculo de perda ou inferência via decodificação autoregressiva (`generate`).
-* **`training_step`:** Execução do passo de forward e logging em tempo real de `train_loss`.
-* **`validation_step` & `test_step`:** Cálculo simultâneo da perda e geração de texto para decodificação em lote (`tokenizer.batch_decode`).
-* **`validation_epoch_end` & `test_epoch_end`:** Cálculo agregado da pontuação **SacreBLEU** sobre o corpus completo de validação/teste e exibição de amostras comparativas (Alvo vs Predição).
-* **`configure_optimizers`:** Otimizador Adam com taxa de aprendizado constante e monitoramento da métrica `avg_val_bleu`.
+### 5. `T5Finetuner` Architecture (PyTorch Lightning)
+* **`forward`:** Dual support for supervised training with loss calculation or inference via autoregressive decoding (`generate`).
+* **`training_step`:** Forward step execution and live `train_loss` logging.
+* **`validation_step` & `test_step`:** Simultaneous loss evaluation and batch text decoding (`tokenizer.batch_decode`).
+* **`validation_epoch_end` & `test_epoch_end`:** Corpus-level **SacreBLEU** computation over the full validation/test set plus comparative samples (Target vs. Prediction).
+* **`configure_optimizers`:** Adam optimizer with constant learning rate monitoring `avg_val_bleu`.
 
-### 6. Validação e Overfitting em Mini-Batch
-* **Fast Dev Run (`fast_dev_run=True`):** Verificação de integridade de todo o pipeline em 1 lote de treino/validação/teste.
-* **Overfitting Controlado (`overfit_batches=0.005`):** Teste de sanidade do modelo em lote restrito para validar convergência da perda a 0.
+### 6. Validation and Mini-Batch Overfit Check
+* **Fast Dev Run (`fast_dev_run=True`):** Full pipeline sanity check across 1 batch of train/validation/test.
+* **Controlled Overfitting (`overfit_batches=0.005`):** Sanity test verifying loss convergence toward 0 on a tiny slice.
 
-### 7. Treinamento Completo e Avaliação Final
-* Treinamento por múltiplas épocas com salvamento de checkpoints automáticos.
-* Avaliação final cega no conjunto de teste (`trainer.test`) com métrica final de SacreBLEU e relatório de traduções.
-
----
-
-## Ferramentas Utilizadas
-
-Em conformidade com as diretrizes de transparência acadêmica:
-
-* **Ferramenta:** Google Colab / Antigravity IDE
-  * **Utilização:** Ambiente de desenvolvimento, execução dos scripts e edição de notebooks.
-* **Ferramenta:** Gemini 3.7 Flash (High) / Antigravity
-  * **Utilização:** Desenvolvimento e implementação dos métodos de `MyDataset` e `T5Finetuner` (PyTorch Lightning), integração da métrica SacreBLEU e estruturação da documentação.
-* **Ferramenta:** Git / GitHub
-  * **Utilização:** Controle de versão e publicação do repositório acadêmico.
+### 7. Full Training and Final Evaluation
+* Multi-epoch training with automatic checkpointing.
+* Blind final test evaluation (`trainer.test`) reporting final SacreBLEU score and sample translations.
 
 ---
 
-## Como Executar
+## Tools Used
 
-### Opção 1: Execução no Google Colab (Recomendado)
-Clique no badge abaixo para abrir e executar diretamente com GPU T4/A100 no Google Colab:
+In accordance with academic transparency guidelines:
+
+* **Tool:** Google Colab / Antigravity IDE
+  * **Usage:** Development environment, script execution, and notebook editing.
+* **Tool:** Gemini 3.7 Flash (High) / Antigravity
+  * **Usage:** Implementation of `MyDataset` and `T5Finetuner` (PyTorch Lightning), SacreBLEU integration, and documentation structuring.
+* **Tool:** Git / GitHub
+  * **Usage:** Version control and publishing of the academic repository.
+
+---
+
+## How to Run
+
+### Option 1: Run on Google Colab (Recommended)
+Click the badge below to open and run directly on a T4/A100 GPU in Google Colab:
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/aj1no/PLN_Atividade_Extra_T5/blob/main/NotebookExtra_T5.ipynb)
 
-### Opção 2: Execução Local
+### Option 2: Local Execution
 
-1. Clone o repositório:
+1. Clone the repository:
    ```bash
    git clone https://github.com/aj1no/PLN_Atividade_Extra_T5.git
    cd PLN_Atividade_Extra_T5
    ```
 
-2. Crie e ative um ambiente virtual:
+2. Create and activate a virtual environment:
    ```bash
    python -m venv venv
    source venv/bin/activate  # Linux/macOS
-   # ou
+   # or
    .\venv\Scripts\activate   # Windows
    ```
 
-3. Instale as dependências:
+3. Install dependencies:
    ```bash
    pip install torch torchvision transformers sentencepiece sacrebleu pytorch-lightning==1.9.5 datasets nvidia-ml-py
    ```
 
-4. Inicie o Jupyter Notebook:
+4. Launch Jupyter Notebook:
    ```bash
    jupyter notebook NotebookExtra_T5.ipynb
    ```
